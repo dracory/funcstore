@@ -15,6 +15,11 @@ interface rather than bolted on. Ships with four runtimes:
 - **go** — Go via [`traefik/yaegi`](https://github.com/traefik/yaegi) (Go interpreter)
 - **php** — PHP via [`titpetric/phpscript`](https://github.com/titpetric/phpscript)
 
+Optional runtimes are distributed as nested Go modules, so their dependencies
+are not part of the core module:
+
+- **lua** — Lua 5.5 via [`modernc.org/lua`](https://gitlab.com/cznic/lua) (optional, sandboxed, experimental)
+
 Backed by [`dracory/neat`](https://github.com/dracory/neat), so it works with
 any supported database (SQLite, MySQL, Postgres, etc.) through a single
 `*sql.DB`.
@@ -130,14 +135,48 @@ Runtimes: []funcstore.Runtime{
 The PHP runtime sandboxes filesystem access to `data/faas/files` relative to
 the working directory.
 
+### Optional Lua runtime
+
+The Lua runtime lives in the nested module `runtimes/lua`. It is not imported
+or required by the core `funcstore` module; install it only when needed:
+
+```bash
+go get github.com/dracory/funcstore/runtimes/lua
+```
+
+Register it explicitly:
+
+```go
+import funclua "github.com/dracory/funcstore/runtimes/lua"
+
+Runtimes: []funcstore.Runtime{
+    funclua.NewRuntime(),
+}
+```
+
+Lua sources are chunks whose input is available as the global `input`:
+
+```lua
+return input.x * 2
+```
+
+Tables are converted to Go maps and slices. Multiple Lua return values are
+returned as `[]any`; empty tables are treated as arrays. Before user code
+runs, the runtime removes `os`, `io`, `package`, `require`, `debug`, `load`,
+`loadfile`, and `dofile`. Binary Lua chunks are rejected. The remaining
+standard libraries include `string`, `table`, `math`, `utf8`, and `coroutine`.
+Memory-limit enforcement is not currently available.
+
 ## Testing
 
 ```bash
 go test ./...
+go -C runtimes/lua test ./...
 ```
 
 Tests run against in-memory SQLite via `modernc.org/sqlite` — no external
-services required.
+services required. The second command tests the nested Lua runtime module;
+the root `go test ./...` intentionally skips nested modules.
 
 ## License
 
