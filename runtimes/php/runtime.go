@@ -1,4 +1,5 @@
-package funcstore
+// Package php provides an optional PHP runtime for funcstore.
+package php
 
 import (
 	"bytes"
@@ -8,9 +9,13 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/dracory/funcstore"
 	"github.com/titpetric/phpscript/runner"
 	"github.com/titpetric/phpscript/stdlib"
 )
+
+// RuntimeName is the identifier used in funcstore function records.
+const RuntimeName = "php"
 
 // phpscriptRuntime implements Runtime using titpetric/phpscript, a pure-Go
 // PHP interpreter. Function sources are complete PHP scripts; echo/print
@@ -18,8 +23,8 @@ import (
 // merged into the response.
 type phpscriptRuntime struct{}
 
-// NewPhpscriptRuntime creates a PHP runtime backed by phpscript.
-func NewPhpscriptRuntime() Runtime {
+// NewRuntime creates a PHP runtime backed by phpscript.
+func NewRuntime() funcstore.Runtime {
 	return &phpscriptRuntime{}
 }
 
@@ -60,17 +65,17 @@ func newRunner(buf *bytes.Buffer) *runner.Runtime {
 }
 
 func (r *phpscriptRuntime) Name() string {
-	return "php"
+	return RuntimeName
 }
 
-func (r *phpscriptRuntime) Compile(source string) (Program, error) {
+func (r *phpscriptRuntime) Compile(source string) (funcstore.Program, error) {
 	// Parse once to validate the source (fail fast); each Run re-parses into
 	// its own interpreter instance so programs are safe for concurrent use
 	// and share no state between invocations.
 	var buf bytes.Buffer
 	rt := newRunner(&buf)
 	if _, err := rt.Load(source); err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrRuntime, err)
+		return nil, fmt.Errorf("%w: %v", funcstore.ErrRuntime, err)
 	}
 
 	return &phpscriptProgram{source: source}, nil
@@ -89,7 +94,7 @@ func (p *phpscriptProgram) Run(input any) (any, error) {
 
 	prog, err := rt.Load(p.source)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrRuntime, err)
+		return nil, fmt.Errorf("%w: %v", funcstore.ErrRuntime, err)
 	}
 
 	c := runner.NewContext()
@@ -115,7 +120,7 @@ func (p *phpscriptProgram) Run(input any) (any, error) {
 	c.Register(rt)
 
 	if err := rt.Run(prog); err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrRuntime, err)
+		return nil, fmt.Errorf("%w: %v", funcstore.ErrRuntime, err)
 	}
 
 	headers := map[string]interface{}{

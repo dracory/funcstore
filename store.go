@@ -85,5 +85,5 @@ type StoreOptions struct {
 	GroupsTableName    string    // defaults to "funcstore_groups"
 	VersionsTableName  string    // defaults to "funcstore_function_versions"
 	AutomigrateEnabled bool      // if true, runs MigrateUp on construction
-	Runtimes           []Runtime // runtimes to register (e.g. NewGojaRuntime())
+	Runtimes           []Runtime // optional runtime implementations to register
 }

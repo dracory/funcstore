@@ -9,7 +9,7 @@ import (
 )
 
 func TestTimeoutInterruptsExecution(t *testing.T) {
-	store, err := NewStore(StoreOptions{DB: initDB(), Driver: "sqlite", Runtimes: []Runtime{NewGojaRuntime()}, AutomigrateEnabled: true})
+	store, err := NewStore(StoreOptions{DB: initDB(), Driver: "sqlite", Runtimes: []Runtime{newTestGojaRuntime()}, AutomigrateEnabled: true})
 	if err != nil {
 		t.Fatalf("NewStore: %v", err)
 	}

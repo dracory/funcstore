@@ -1,4 +1,5 @@
-package funcstore
+// Package yaegi provides an optional Go interpreter runtime for funcstore.
+package yaegi
 
 import (
 	"fmt"
@@ -7,7 +8,12 @@ import (
 	"github.com/traefik/yaegi/interp"
 	"github.com/traefik/yaegi/stdlib"
 	"golang.org/x/crypto/bcrypt"
+
+	"github.com/dracory/funcstore"
 )
+
+// RuntimeName is the identifier used in funcstore function records.
+const RuntimeName = "go"
 
 // yaegiRuntime implements Runtime using Yaegi, a Go interpreter.
 // Function sources are complete Go programs (package main) that must
@@ -20,13 +26,13 @@ import (
 // function authors are untrusted.
 type yaegiRuntime struct{}
 
-// NewYaegiRuntime creates a Go runtime backed by Yaegi.
-func NewYaegiRuntime() Runtime {
+// NewRuntime creates a Go runtime backed by Yaegi.
+func NewRuntime() funcstore.Runtime {
 	return &yaegiRuntime{}
 }
 
 func (r *yaegiRuntime) Name() string {
-	return "go"
+	return RuntimeName
 }
 
 // extraSymbols exposes selected non-stdlib packages to function sources.
@@ -42,29 +48,29 @@ var extraSymbols = interp.Exports{
 	},
 }
 
-func (r *yaegiRuntime) Compile(source string) (Program, error) {
+func (r *yaegiRuntime) Compile(source string) (funcstore.Program, error) {
 	i := interp.New(interp.Options{})
 	if err := i.Use(stdlib.Symbols); err != nil {
-		return nil, fmt.Errorf("%w: stdlib symbols: %v", ErrRuntime, err)
+		return nil, fmt.Errorf("%w: stdlib symbols: %v", funcstore.ErrRuntime, err)
 	}
 	if err := i.Use(extraSymbols); err != nil {
-		return nil, fmt.Errorf("%w: extra symbols: %v", ErrRuntime, err)
+		return nil, fmt.Errorf("%w: extra symbols: %v", funcstore.ErrRuntime, err)
 	}
 
 	// The source is a complete Go program (package main, its own imports).
 	// It must define: func faasRun(input map[string]interface{}) interface{}
 	if _, err := i.Eval(source); err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrRuntime, err)
+		return nil, fmt.Errorf("%w: %v", funcstore.ErrRuntime, err)
 	}
 
 	v, err := i.Eval("faasRun")
 	if err != nil {
-		return nil, fmt.Errorf("%w: faasRun not defined: %v", ErrRuntime, err)
+		return nil, fmt.Errorf("%w: faasRun not defined: %v", funcstore.ErrRuntime, err)
 	}
 
 	run, ok := v.Interface().(func(map[string]interface{}) interface{})
 	if !ok {
-		return nil, fmt.Errorf("%w: faasRun must have signature func(map[string]interface{}) interface{}", ErrRuntime)
+		return nil, fmt.Errorf("%w: faasRun must have signature func(map[string]interface{}) interface{}", funcstore.ErrRuntime)
 	}
 
 	return &yaegiProgram{run: run}, nil
@@ -84,7 +90,7 @@ func (p *yaegiProgram) Run(input any) (any, error) {
 	if !ok {
 		// Reject rather than silently substituting an empty map, so callers
 		// notice type mismatches instead of debugging phantom behaviour.
-		return nil, fmt.Errorf("%w: yaegi runtime requires input of type map[string]interface{}", ErrRuntime)
+		return nil, fmt.Errorf("%w: yaegi runtime requires input of type map[string]interface{}", funcstore.ErrRuntime)
 	}
 	return p.run(m), nil
 }

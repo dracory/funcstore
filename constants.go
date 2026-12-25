@@ -6,17 +6,20 @@
 //
 // Backed by dracory/neat for 10+ database backends (SQLite, MySQL, Postgres, etc.).
 //
+// Runtime implementations live in optional subpackages. For example, import
+// github.com/dracory/funcstore/runtimes/goja as funcgoja.
+//
 // Quick start:
 //
 //	store, _ := funcstore.NewStore(funcstore.StoreOptions{
 //	    DB:       db,
 //	    Driver:   "sqlite",
-//	    Runtimes: []funcstore.Runtime{funcstore.NewGojaRuntime()},
+//	    Runtimes: []funcstore.Runtime{funcgoja.NewRuntime()},
 //	    AutomigrateEnabled: true,
 //	})
 //
 //	store.FunctionCreate(ctx, funcstore.NewFunction().
-//	    SetRuntime("js").
+//	    SetRuntime(funcgoja.RuntimeName).
 //	    SetSource("return input * 2").
 //	    SetAlias("double"))
 //
@@ -82,11 +85,4 @@ const (
 	COLUMN_VERSION_FUNCTION_ID = "function_id"
 	COLUMN_VERSION_SOURCE      = "source"
 	COLUMN_VERSION_CREATED_AT  = "created_at"
-)
-
-// Runtime identifiers.
-const (
-	RUNTIME_JS  = "js"
-	RUNTIME_GO  = "go"
-	RUNTIME_PHP = "php"
 )

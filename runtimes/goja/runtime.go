@@ -1,34 +1,39 @@
-package funcstore
+// Package goja provides an optional JavaScript runtime for funcstore.
+package goja
 
 import (
 	"fmt"
 	"sync"
 
-	"github.com/dop251/goja"
+	engine "github.com/dop251/goja"
+	"github.com/dracory/funcstore"
 )
+
+// RuntimeName is the identifier used in funcstore function records.
+const RuntimeName = "js"
 
 // gojaRuntime implements Runtime using the Goja JavaScript engine (pure Go, ES5.1+).
 type gojaRuntime struct{}
 
-// NewGojaRuntime creates a JavaScript runtime backed by Goja.
-func NewGojaRuntime() Runtime {
+// NewRuntime creates a JavaScript runtime backed by Goja.
+func NewRuntime() funcstore.Runtime {
 	return &gojaRuntime{}
 }
 
 func (r *gojaRuntime) Name() string {
-	return "js"
+	return RuntimeName
 }
 
-func (r *gojaRuntime) Compile(source string) (Program, error) {
-	// Wrap the source in a function body so that `return` statements are valid.
-	// This lets users write `return input * 2` instead of requiring a function wrapper.
+func (r *gojaRuntime) Compile(source string) (funcstore.Program, error) {
+	// Wrap the source in a function body so that return statements are valid.
+	// This lets users write "return input * 2" instead of requiring a function wrapper.
 	// The closing brace goes on its own line so a trailing "//" comment in the
 	// user source cannot comment it out.
 	wrapped := "(function() { " + source + "\n})()"
 
-	prog, err := goja.Compile("FaaS", wrapped, false)
+	prog, err := engine.Compile("FaaS", wrapped, false)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrRuntime, err)
+		return nil, fmt.Errorf("%w: %v", funcstore.ErrRuntime, err)
 	}
 	return &gojaProgram{program: prog}, nil
 }
@@ -37,13 +42,13 @@ func (r *gojaRuntime) Compile(source string) (Program, error) {
 // but reuses the pre-compiled bytecode. The VM is tracked while running so
 // that Interrupt can stop a runaway script from another goroutine.
 type gojaProgram struct {
-	program *goja.Program
+	program *engine.Program
 	mu      sync.Mutex
-	vm      *goja.Runtime
+	vm      *engine.Runtime
 }
 
 func (p *gojaProgram) Run(input any) (any, error) {
-	vm := goja.New()
+	vm := engine.New()
 
 	p.mu.Lock()
 	p.vm = vm
@@ -56,12 +61,12 @@ func (p *gojaProgram) Run(input any) (any, error) {
 
 	// Bind the input as a global variable accessible to the script.
 	if err := vm.Set("input", input); err != nil {
-		return nil, fmt.Errorf("%w: failed to bind input: %v", ErrRuntime, err)
+		return nil, fmt.Errorf("%w: failed to bind input: %v", funcstore.ErrRuntime, err)
 	}
 
 	val, err := vm.RunProgram(p.program)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrRuntime, err)
+		return nil, fmt.Errorf("%w: %v", funcstore.ErrRuntime, err)
 	}
 
 	return exportValue(val), nil
@@ -74,12 +79,12 @@ func (p *gojaProgram) Interrupt() {
 	vm := p.vm
 	p.mu.Unlock()
 	if vm != nil {
-		vm.Interrupt(ErrTimeout)
+		vm.Interrupt(funcstore.ErrTimeout)
 	}
 }
 
 // exportValue converts a goja.Value to a plain Go value.
-func exportValue(v goja.Value) any {
+func exportValue(v engine.Value) any {
 	if v == nil {
 		return nil
 	}

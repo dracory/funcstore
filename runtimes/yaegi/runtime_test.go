@@ -1,20 +1,22 @@
-package funcstore
+package yaegi
 
 import (
 	"errors"
 	"testing"
+
+	"github.com/dracory/funcstore"
 )
 
 func TestYaegiRuntimeName(t *testing.T) {
-	r := NewYaegiRuntime()
+	r := NewRuntime()
 
-	if got := r.Name(); got != "go" {
-		t.Errorf("Name() = %q, want %q", got, "go")
+	if got := r.Name(); got != RuntimeName {
+		t.Errorf("Name() = %q, want %q", got, RuntimeName)
 	}
 }
 
 func TestYaegiRuntimeCompileAndRun(t *testing.T) {
-	r := NewYaegiRuntime()
+	r := NewRuntime()
 
 	source := `package main
 
@@ -39,31 +41,31 @@ func faasRun(input map[string]interface{}) interface{} {
 }
 
 func TestYaegiRuntimeCompileSyntaxError(t *testing.T) {
-	r := NewYaegiRuntime()
+	r := NewRuntime()
 
 	_, err := r.Compile("package main\n\nfunc faasRun( {{{")
 	if err == nil {
 		t.Fatal("Compile() with invalid syntax: expected error, got nil")
 	}
-	if !errors.Is(err, ErrRuntime) {
-		t.Errorf("Compile() error = %v, want ErrRuntime", err)
+	if !errors.Is(err, funcstore.ErrRuntime) {
+		t.Errorf("Compile() error = %v, want funcstore.ErrRuntime", err)
 	}
 }
 
 func TestYaegiRuntimeMissingEntrypoint(t *testing.T) {
-	r := NewYaegiRuntime()
+	r := NewRuntime()
 
 	_, err := r.Compile("package main\n\nfunc other() {}")
 	if err == nil {
 		t.Fatal("Compile() without faasRun: expected error, got nil")
 	}
-	if !errors.Is(err, ErrRuntime) {
-		t.Errorf("Compile() error = %v, want ErrRuntime", err)
+	if !errors.Is(err, funcstore.ErrRuntime) {
+		t.Errorf("Compile() error = %v, want funcstore.ErrRuntime", err)
 	}
 }
 
 func TestYaegiRuntimeStdlibAndBcrypt(t *testing.T) {
-	r := NewYaegiRuntime()
+	r := NewRuntime()
 
 	source := `package main
 
@@ -100,7 +102,7 @@ func faasRun(input map[string]interface{}) interface{} {
 // TestYaegiRuntimeNilInput verifies a nil input is converted to an empty
 // map before reaching the function.
 func TestYaegiRuntimeNilInput(t *testing.T) {
-	r := NewYaegiRuntime()
+	r := NewRuntime()
 
 	source := `package main
 

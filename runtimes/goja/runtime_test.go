@@ -1,20 +1,22 @@
-package funcstore
+package goja
 
 import (
 	"errors"
 	"testing"
+
+	"github.com/dracory/funcstore"
 )
 
 func TestGojaRuntimeName(t *testing.T) {
-	r := NewGojaRuntime()
+	r := NewRuntime()
 
-	if got := r.Name(); got != "js" {
-		t.Errorf("Name() = %q, want %q", got, "js")
+	if got := r.Name(); got != RuntimeName {
+		t.Errorf("Name() = %q, want %q", got, RuntimeName)
 	}
 }
 
 func TestGojaRuntimeCompileAndRun(t *testing.T) {
-	r := NewGojaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("return input + 1")
 	if err != nil {
@@ -36,19 +38,19 @@ func TestGojaRuntimeCompileAndRun(t *testing.T) {
 }
 
 func TestGojaRuntimeCompileSyntaxError(t *testing.T) {
-	r := NewGojaRuntime()
+	r := NewRuntime()
 
 	_, err := r.Compile("var ++++ = ;;;")
 	if err == nil {
 		t.Fatal("Compile() with invalid syntax: expected error, got nil")
 	}
-	if !errors.Is(err, ErrRuntime) {
-		t.Errorf("Compile() error = %v, want ErrRuntime", err)
+	if !errors.Is(err, funcstore.ErrRuntime) {
+		t.Errorf("Compile() error = %v, want funcstore.ErrRuntime", err)
 	}
 }
 
 func TestGojaRuntimeRunThrowsError(t *testing.T) {
-	r := NewGojaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("throw new Error('boom')")
 	if err != nil {
@@ -59,13 +61,13 @@ func TestGojaRuntimeRunThrowsError(t *testing.T) {
 	if err == nil {
 		t.Fatal("Run() with throw: expected error, got nil")
 	}
-	if !errors.Is(err, ErrRuntime) {
-		t.Errorf("Run() error = %v, want ErrRuntime", err)
+	if !errors.Is(err, funcstore.ErrRuntime) {
+		t.Errorf("Run() error = %v, want funcstore.ErrRuntime", err)
 	}
 }
 
 func TestGojaRuntimeRunWithObjectInput(t *testing.T) {
-	r := NewGojaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("return input.name + ' is ' + input.age")
 	if err != nil {
@@ -87,7 +89,7 @@ func TestGojaRuntimeRunWithObjectInput(t *testing.T) {
 }
 
 func TestGojaRuntimeFreshVMPerRun(t *testing.T) {
-	r := NewGojaRuntime()
+	r := NewRuntime()
 
 	// First run sets a global variable.
 	prog, err := r.Compile("var x = (x || 0) + 1; return x")
@@ -114,7 +116,7 @@ func TestGojaRuntimeFreshVMPerRun(t *testing.T) {
 }
 
 func TestGojaRuntimeStringInput(t *testing.T) {
-	r := NewGojaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("return input + ' world'")
 	if err != nil {
@@ -136,7 +138,7 @@ func TestGojaRuntimeStringInput(t *testing.T) {
 }
 
 func TestGojaRuntimeNilInput(t *testing.T) {
-	r := NewGojaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("return input")
 	if err != nil {

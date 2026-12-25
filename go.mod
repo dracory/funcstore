@@ -7,9 +7,11 @@ require (
 	github.com/dracory/dataobject v1.8.1
 	github.com/dracory/neat v0.62.2
 	github.com/hajimehoshi/ekuma v0.2.0
+	github.com/tetratelabs/wazero v1.12.0
 	github.com/titpetric/phpscript v0.7.0
 	github.com/traefik/yaegi v0.16.3
 	golang.org/x/crypto v0.59.0
+	modernc.org/lua v0.2.0
 	modernc.org/sqlite v1.63.0
 )
 
@@ -17,7 +19,6 @@ require (
 	github.com/a-h/templ v0.3.1118 // indirect
 	github.com/dlclark/regexp2 v1.12.0 // indirect
 	github.com/dlclark/regexp2/v2 v2.13.2 // indirect
-	github.com/dracory/uid v1.14.0 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/go-bridget/mig v0.7.0 // indirect
 	github.com/go-sourcemap/sourcemap v2.1.4+incompatible // indirect
@@ -25,7 +26,6 @@ require (
 	github.com/gofrs/uuid v4.4.0+incompatible // indirect
 	github.com/google/pprof v0.0.0-20261118010117-084b33a85f63 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	github.com/jmoiron/sqlx v1.4.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/ncruces/go-strftime v1.1.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect

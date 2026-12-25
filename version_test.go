@@ -288,7 +288,7 @@ func newTestStore(t *testing.T) StoreInterface {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)

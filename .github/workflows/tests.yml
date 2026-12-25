@@ -24,8 +24,5 @@ jobs:
     - name: Build
       run: go build -v ./...
 
-    - name: Test core
+    - name: Test
       run: go test -v ./...
-
-    - name: Test Lua runtime
-      run: go -C runtimes/lua test -v ./...

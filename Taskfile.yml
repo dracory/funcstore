@@ -150,6 +150,5 @@ tasks:
     cmds:
       - echo "Running tests..."
       - go test ./...
-      - go -C runtimes/lua test ./...
       - echo "Done!"
     silent: true

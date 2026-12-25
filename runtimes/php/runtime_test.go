@@ -1,22 +1,24 @@
-package funcstore
+package php
 
 import (
 	"errors"
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/dracory/funcstore"
 )
 
 func TestPhpscriptRuntimeName(t *testing.T) {
-	r := NewPhpscriptRuntime()
+	r := NewRuntime()
 
-	if got := r.Name(); got != "php" {
-		t.Errorf("Name() = %q, want %q", got, "php")
+	if got := r.Name(); got != RuntimeName {
+		t.Errorf("Name() = %q, want %q", got, RuntimeName)
 	}
 }
 
 func TestPhpscriptRuntimeCompileAndRun(t *testing.T) {
-	r := NewPhpscriptRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile(`<?php echo "Hello, " . $_GET["name"] . "!";`)
 	if err != nil {
@@ -41,7 +43,7 @@ func TestPhpscriptRuntimeCompileAndRun(t *testing.T) {
 }
 
 func TestPhpscriptRuntimePostBody(t *testing.T) {
-	r := NewPhpscriptRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile(`<?php echo $_POST["field"];`)
 	if err != nil {
@@ -63,19 +65,19 @@ func TestPhpscriptRuntimePostBody(t *testing.T) {
 }
 
 func TestPhpscriptRuntimeCompileSyntaxError(t *testing.T) {
-	r := NewPhpscriptRuntime()
+	r := NewRuntime()
 
 	_, err := r.Compile("<?php echo ;;; {{{")
 	if err == nil {
 		t.Fatal("Compile() with invalid syntax: expected error, got nil")
 	}
-	if !errors.Is(err, ErrRuntime) {
-		t.Errorf("Compile() error = %v, want ErrRuntime", err)
+	if !errors.Is(err, funcstore.ErrRuntime) {
+		t.Errorf("Compile() error = %v, want funcstore.ErrRuntime", err)
 	}
 }
 
 func TestPhpscriptRuntimeHeaderPropagation(t *testing.T) {
-	r := NewPhpscriptRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile(`<?php header("Location: /target"); echo "redirecting";`)
 	if err != nil {
@@ -98,7 +100,7 @@ func TestPhpscriptRuntimeHeaderPropagation(t *testing.T) {
 func TestPhpscriptRuntimeIncludeFromSandbox(t *testing.T) {
 	t.Cleanup(func() { os.Remove("data/faas/files/include-test-lib.php") })
 
-	r := NewPhpscriptRuntime()
+	r := NewRuntime()
 
 	// The self-extracting multi-file pattern: the script writes a library
 	// into the filesystem sandbox and then includes it by relative path.
@@ -126,7 +128,7 @@ func TestPhpscriptRuntimeIncludeFromSandbox(t *testing.T) {
 }
 
 func TestPhpscriptRuntimeIncludeCannotEscapeSandbox(t *testing.T) {
-	r := NewPhpscriptRuntime()
+	r := NewRuntime()
 
 	// A ".." path climbing past the sandbox root must not resolve; phpscript
 	// clamps traversal at the source root.
@@ -147,7 +149,7 @@ func TestPhpscriptRuntimeIncludeCannotEscapeSandbox(t *testing.T) {
 // TestPhpscriptRuntimeRedirectStatus verifies the status staged by
 // header('Location: ...') reaches the host as a "status" field.
 func TestPhpscriptRuntimeRedirectStatus(t *testing.T) {
-	r := NewPhpscriptRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile(`<?php header("Location: /target"); echo "redirecting";`)
 	if err != nil {
@@ -172,7 +174,7 @@ func TestPhpscriptRuntimeRedirectStatus(t *testing.T) {
 // TestPhpscriptRuntimeExplicitStatus verifies http_response_code() carries
 // through as well, and that a default 200 response adds no status field.
 func TestPhpscriptRuntimeExplicitStatus(t *testing.T) {
-	r := NewPhpscriptRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile(`<?php http_response_code(404); echo "missing";`)
 	if err != nil {

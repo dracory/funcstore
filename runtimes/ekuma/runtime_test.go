@@ -1,22 +1,24 @@
-package funcstore
+package ekuma
 
 import (
 	"errors"
 	"reflect"
 	"testing"
 	"time"
+
+	"github.com/dracory/funcstore"
 )
 
 func TestEkumaRuntimeName(t *testing.T) {
-	r := NewEkumaRuntime()
+	r := NewRuntime()
 
-	if got := r.Name(); got != "js-ekuma" {
-		t.Errorf("Name() = %q, want %q", got, "js-ekuma")
+	if got := r.Name(); got != RuntimeName {
+		t.Errorf("Name() = %q, want %q", got, RuntimeName)
 	}
 }
 
 func TestEkumaRuntimeCompileAndRun(t *testing.T) {
-	r := NewEkumaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("return input + 1")
 	if err != nil {
@@ -38,19 +40,19 @@ func TestEkumaRuntimeCompileAndRun(t *testing.T) {
 }
 
 func TestEkumaRuntimeCompileSyntaxError(t *testing.T) {
-	r := NewEkumaRuntime()
+	r := NewRuntime()
 
 	_, err := r.Compile("var ++++ = ;;;")
 	if err == nil {
 		t.Fatal("Compile() with invalid syntax: expected error, got nil")
 	}
-	if !errors.Is(err, ErrRuntime) {
-		t.Errorf("Compile() error = %v, want ErrRuntime", err)
+	if !errors.Is(err, funcstore.ErrRuntime) {
+		t.Errorf("Compile() error = %v, want funcstore.ErrRuntime", err)
 	}
 }
 
 func TestEkumaRuntimeRunThrowsError(t *testing.T) {
-	r := NewEkumaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("throw new Error('boom')")
 	if err != nil {
@@ -61,13 +63,13 @@ func TestEkumaRuntimeRunThrowsError(t *testing.T) {
 	if err == nil {
 		t.Fatal("Run() with throw: expected error, got nil")
 	}
-	if !errors.Is(err, ErrRuntime) {
-		t.Errorf("Run() error = %v, want ErrRuntime", err)
+	if !errors.Is(err, funcstore.ErrRuntime) {
+		t.Errorf("Run() error = %v, want funcstore.ErrRuntime", err)
 	}
 }
 
 func TestEkumaRuntimeRunWithObjectInput(t *testing.T) {
-	r := NewEkumaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("return input.name + ' is ' + input.age")
 	if err != nil {
@@ -84,7 +86,7 @@ func TestEkumaRuntimeRunWithObjectInput(t *testing.T) {
 }
 
 func TestEkumaRuntimeFreshVMPerRun(t *testing.T) {
-	r := NewEkumaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("var x = (typeof x === 'number' ? x : 0) + 1; return x")
 	if err != nil {
@@ -103,7 +105,7 @@ func TestEkumaRuntimeFreshVMPerRun(t *testing.T) {
 }
 
 func TestEkumaRuntimeStringInput(t *testing.T) {
-	r := NewEkumaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("return input + ' world'")
 	if err != nil {
@@ -120,7 +122,7 @@ func TestEkumaRuntimeStringInput(t *testing.T) {
 }
 
 func TestEkumaRuntimeNilInput(t *testing.T) {
-	r := NewEkumaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("return input")
 	if err != nil {
@@ -137,7 +139,7 @@ func TestEkumaRuntimeNilInput(t *testing.T) {
 }
 
 func TestEkumaRuntimeObjectAndArrayResult(t *testing.T) {
-	r := NewEkumaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("return { name: input.name, tags: ['a', 'b'], count: 3, ratio: 1.5 }")
 	if err != nil {
@@ -161,7 +163,7 @@ func TestEkumaRuntimeObjectAndArrayResult(t *testing.T) {
 }
 
 func TestEkumaRuntimeBooleanAndNullResult(t *testing.T) {
-	r := NewEkumaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("return [true, null, undefined]")
 	if err != nil {
@@ -180,7 +182,7 @@ func TestEkumaRuntimeBooleanAndNullResult(t *testing.T) {
 }
 
 func TestEkumaRuntimeInterrupt(t *testing.T) {
-	r := NewEkumaRuntime()
+	r := NewRuntime()
 
 	prog, err := r.Compile("while (true) {}")
 	if err != nil {
@@ -198,7 +200,7 @@ func TestEkumaRuntimeInterrupt(t *testing.T) {
 	if err == nil {
 		t.Fatal("Run() of infinite loop after Interrupt: expected error, got nil")
 	}
-	if !errors.Is(err, ErrRuntime) {
-		t.Errorf("Run() error = %v, want ErrRuntime", err)
+	if !errors.Is(err, funcstore.ErrRuntime) {
+		t.Errorf("Run() error = %v, want funcstore.ErrRuntime", err)
 	}
 }

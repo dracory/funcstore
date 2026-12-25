@@ -13,7 +13,7 @@ func TestStoreCreate(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -45,7 +45,7 @@ func TestStoreCreateAutoGeneratesID(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -69,7 +69,7 @@ func TestStoreFindByID(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -109,7 +109,7 @@ func TestStoreFindByIDNotFound(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -131,7 +131,7 @@ func TestStoreFindByIDEmpty(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -150,7 +150,7 @@ func TestStoreFindByAlias(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -180,7 +180,7 @@ func TestStoreFindByAliasNotFound(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -202,7 +202,7 @@ func TestStoreAliasUniqueness(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -227,7 +227,7 @@ func TestStoreEmptyAliasAllowed(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -251,7 +251,7 @@ func TestStoreList(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -280,7 +280,7 @@ func TestStoreListEmpty(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -302,7 +302,7 @@ func TestStoreUpdate(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -337,7 +337,7 @@ func TestStoreUpdateNotFound(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -359,7 +359,7 @@ func TestStoreDelete(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -390,7 +390,7 @@ func TestStoreDeleteNotFound(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -409,7 +409,7 @@ func TestStoreDeleteEmptyID(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -428,7 +428,7 @@ func TestStoreDB(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -444,7 +444,7 @@ func TestStoreNilDB(t *testing.T) {
 		DB:                 nil,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err == nil {
 		t.Fatal("NewStore() with nil DB: expected error, got nil")
@@ -459,7 +459,7 @@ func TestStoreCustomTableName(t *testing.T) {
 		Driver:             "sqlite",
 		TableName:          "my_functions",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -514,7 +514,7 @@ func TestStoreMigrateUpIdempotent(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
@@ -532,7 +532,7 @@ func TestStoreMigrateDown(t *testing.T) {
 		DB:                 db,
 		Driver:             "sqlite",
 		AutomigrateEnabled: true,
-		Runtimes:           []Runtime{NewGojaRuntime()},
+		Runtimes:           []Runtime{newTestGojaRuntime()},
 	})
 	if err != nil {
 		t.Fatal("unexpected error:", err)
